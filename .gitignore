@@ -1,0 +1,45 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build outputs
+dist/
+dist-server/
+**/dist/
+**/dist-server/
+
+# Environment files
+.env
+**/.env
+!.env.example
+**/.env.local
+
+# Media storage (large binary files)
+apps/media-studio/storage/
+apps/media-studio/data/uploads/
+apps/autosocial/data/uploads/
+
+# Database (sensitive runtime data)
+apps/media-studio/data/database.json
+apps/autosocial/data/database.json
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Git
+.git/
+
+# TypeScript cache
+*.tsbuildinfo

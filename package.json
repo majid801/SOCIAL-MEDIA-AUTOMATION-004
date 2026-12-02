@@ -1,0 +1,20 @@
+{
+  "name": "ai-media-studio-autosocial",
+  "private": true,
+  "version": "1.0.0",
+  "description": "AI Media Studio + AutoSocial AI — Publora-powered Instagram & YouTube publishing platform",
+  "author": "majid801",
+  "license": "MIT",
+  "scripts": {
+    "start:studio": "cd apps/media-studio && npm start",
+    "start:autosocial": "cd apps/autosocial && npm start",
+    "dev:studio": "cd apps/media-studio && npm run dev",
+    "dev:autosocial": "cd apps/autosocial && npm run dev",
+    "build:studio": "cd apps/media-studio && npm run build",
+    "build:autosocial": "cd apps/autosocial && npm run build",
+    "build:all": "npm run build:studio && npm run build:autosocial",
+    "install:studio": "cd apps/media-studio && npm install",
+    "install:autosocial": "cd apps/autosocial && npm install",
+    "install:all": "npm run install:studio && npm run install:autosocial"
+  }
+}

@@ -1,0 +1,137 @@
+============================================================
+  AI Media Studio + AutoSocial AI
+  Windows 11 CMD Quick Reference
+  Version 1.0
+============================================================
+
+All commands below use Windows Command Prompt (CMD) and actual
+scripts defined in package.json.
+
+============================================================
+  1. EXTRACT THE ZIP
+============================================================
+
+Option A - Using File Explorer:
+   Right-click AI-Media-Studio-AutoSocial-Windows.zip
+   -> Extract All... -> e.g. C:\Projects\ai-media-studio-autosocial
+
+Option B - Using Windows CMD (built-in tar command):
+   mkdir C:\Projects\ai-media-studio-autosocial
+   tar -xf AI-Media-Studio-AutoSocial-Windows.zip -C C:\Projects\ai-media-studio-autosocial
+
+============================================================
+  2. OPEN THE PROJECT DIRECTORY
+============================================================
+
+   cd /d C:\Projects\ai-media-studio-autosocial
+
+============================================================
+  3. CONFIGURE ENVIRONMENT VARIABLES
+============================================================
+
+Create .env files from templates (install.bat also does this if missing):
+
+   copy apps\media-studio\.env.example apps\media-studio\.env
+   copy apps\autosocial\.env.example apps\autosocial\.env
+
+Edit your configuration files:
+
+   notepad apps\media-studio\.env
+   notepad apps\autosocial\.env
+
+Key settings:
+   PUBLORA_API_KEY              - Required for social media publishing (https://publora.com/dashboard)
+   GEMINI_API_KEY               - Required for AutoSocial AI generation & captions (https://aistudio.google.com/apikey)
+   AUTOSOCIAL_URL               - AutoSocial AI server URL (default: http://localhost:3000)
+   AUTOSOCIAL_API_KEY           - Shared bridge key in apps\media-studio\.env (must match AUTOSOCIAL_INTEGRATION_KEY)
+   AUTOSOCIAL_INTEGRATION_KEY   - Shared bridge key in apps\autosocial\.env (must match AUTOSOCIAL_API_KEY)
+   FIREBASE_PROJECT_ID          - Firebase project ID for AutoSocial Auth (default in firebase-applet-config.json)
+   FFMPEG_PATH                  - Optional custom path if ffmpeg is not on PATH or WinGet
+
+============================================================
+  4. INSTALL DEPENDENCIES & BUILD
+============================================================
+
+Option A - Recommended (one command / double-click):
+   install.bat
+
+Option B - Manual using package.json scripts:
+
+   REM From project root (installs both apps sequentially)
+   npm run install:all
+   npm run build:all
+
+   REM Or individually:
+   cd /d C:\Projects\ai-media-studio-autosocial\apps\media-studio
+   npm install
+   npm run build
+
+   cd /d C:\Projects\ai-media-studio-autosocial\apps\autosocial
+   npm install
+   npm run build
+
+============================================================
+  5. START THE APPLICATION
+============================================================
+
+Option A - Recommended (launches both servers in separate CMD windows):
+   start.bat
+
+Option B - Manual using package.json scripts (two separate CMD windows):
+
+   REM Terminal 1 - AI Media Studio (Port 4000)
+   cd /d C:\Projects\ai-media-studio-autosocial\apps\media-studio
+   npm start
+
+   REM Terminal 2 - AutoSocial AI (Port 3000)
+   cd /d C:\Projects\ai-media-studio-autosocial\apps\autosocial
+   npm start
+
+   REM Or from project root in two windows:
+   npm run start:studio
+   npm run start:autosocial
+
+Option C - Development mode (hot reload):
+   dev.bat
+
+   Or manually:
+   cd apps\media-studio && npm run dev:server   (Port 4000 API)
+   cd apps\media-studio && npm run dev:client   (Port 5173 Vite UI)
+   cd apps\autosocial && npm run dev            (Port 3000 UI + API)
+
+Open in browser:
+   AI Media Studio:  http://localhost:4000
+   AutoSocial AI:    http://localhost:3000
+
+============================================================
+  6. STOP THE APPLICATION
+============================================================
+
+Option A - Recommended (stops ONLY this project's processes safely):
+   stop.bat
+
+Option B - Close the server CMD windows launched by start.bat (or press Ctrl+C).
+
+Option C - Check & stop ONLY project ports manually:
+   netstat -aon | findstr ":4000 "
+   netstat -aon | findstr ":3000 "
+   REM Replace <PID> with the specific Node PID shown on port 4000 or 3000:
+   taskkill /PID <PID> /T /F
+
+============================================================
+  TROUBLESHOOTING
+============================================================
+
+- "'node' is not recognized":
+  Install Node.js LTS (v18 or v20+) from https://nodejs.org/, then open a new CMD window.
+
+- Port 4000 or 3000 already in use (EADDRINUSE):
+  Run stop.bat first, wait 2 seconds, then run start.bat.
+
+- FFmpeg not detected:
+  Install FFmpeg (e.g. "winget install Gyan.FFmpeg") and restart CMD,
+  or set FFMPEG_PATH=C:\path\to\ffmpeg.exe inside .env.
+
+- AutoSocial AI build fails after fresh install:
+  Ensure apps\autosocial\node_modules is clean, then run:
+  cd apps\autosocial && npm install && npm run build
