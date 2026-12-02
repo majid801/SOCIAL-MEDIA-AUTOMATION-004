@@ -1,5 +1,5 @@
 ============================================================
-  AI Media Studio + AutoSocial AI
+  AI Media Studio
   Windows 11 CMD Quick Reference
   Version 1.0
 ============================================================
@@ -12,41 +12,40 @@ scripts defined in package.json.
 ============================================================
 
 Option A - Using File Explorer:
-   Right-click AI-Media-Studio-AutoSocial-Windows.zip
-   -> Extract All... -> e.g. C:\Projects\ai-media-studio-autosocial
+   Right-click AI-Media-Studio-Windows.zip
+   -> Extract All... -> e.g. C:\Projects\ai-media-studio
 
 Option B - Using Windows CMD (built-in tar command):
-   mkdir C:\Projects\ai-media-studio-autosocial
-   tar -xf AI-Media-Studio-AutoSocial-Windows.zip -C C:\Projects\ai-media-studio-autosocial
+   mkdir C:\Projects\ai-media-studio
+   tar -xf AI-Media-Studio-Windows.zip -C C:\Projects\ai-media-studio
 
 ============================================================
   2. OPEN THE PROJECT DIRECTORY
 ============================================================
 
-   cd /d C:\Projects\ai-media-studio-autosocial
+   cd /d C:\Projects\ai-media-studio
 
 ============================================================
   3. CONFIGURE ENVIRONMENT VARIABLES
 ============================================================
 
-Create .env files from templates (install.bat also does this if missing):
+Create .env from the template (install.bat also does this if missing):
 
-   copy apps\media-studio\.env.example apps\media-studio\.env
-   copy apps\autosocial\.env.example apps\autosocial\.env
-
-Edit your configuration files:
-
-   notepad apps\media-studio\.env
-   notepad apps\autosocial\.env
+   copy .env.example .env
+   notepad .env
 
 Key settings:
-   PUBLORA_API_KEY              - Required for social media publishing (https://publora.com/dashboard)
-   GEMINI_API_KEY               - Required for AutoSocial AI generation & captions (https://aistudio.google.com/apikey)
-   AUTOSOCIAL_URL               - AutoSocial AI server URL (default: http://localhost:3000)
-   AUTOSOCIAL_API_KEY           - Shared bridge key in apps\media-studio\.env (must match AUTOSOCIAL_INTEGRATION_KEY)
-   AUTOSOCIAL_INTEGRATION_KEY   - Shared bridge key in apps\autosocial\.env (must match AUTOSOCIAL_API_KEY)
-   FIREBASE_PROJECT_ID          - Firebase project ID for AutoSocial Auth (default in firebase-applet-config.json)
-   FFMPEG_PATH                  - Optional custom path if ffmpeg is not on PATH or WinGet
+   PORT                         - Server port (default 4000)
+   HOST                         - Bind address (default 0.0.0.0)
+   PUBLORA_API_KEY              - Publora API key for real IG/YT publishing (https://publora.com/dashboard)
+   PUBLORA_MOCK                 - Set true to simulate publishing (no real posts). Use for safe testing.
+   GEMINI_API_KEY               - Optional. If unset, uses Pollinations or offline engine.
+   POLLINATIONS_API_KEY         - Optional Pollinations key for higher limits.
+   DEFAULT_TIMEZONE             - Default schedule timezone (default Asia/Kolkata)
+   ALLOW_PUBLISH                - Global publish guard. false = draft-only.
+   CATCHUP_WINDOW_MINUTES       - Missed-run catch-up window after restart (default 120)
+   MAX_RETRIES                  - Max auto-retries for failed publishes (default 3)
+   FFMPEG_PATH                  - Optional custom ffmpeg path if not on PATH
 
 ============================================================
   4. INSTALL DEPENDENCIES & BUILD
@@ -57,51 +56,32 @@ Option A - Recommended (one command / double-click):
 
 Option B - Manual using package.json scripts:
 
-   REM From project root (installs both apps sequentially)
-   npm run install:all
-   npm run build:all
-
-   REM Or individually:
-   cd /d C:\Projects\ai-media-studio-autosocial\apps\media-studio
    npm install
    npm run build
 
-   cd /d C:\Projects\ai-media-studio-autosocial\apps\autosocial
-   npm install
-   npm run build
+   Note: npm install downloads a bundled ffmpeg via ffmpeg-static. If that
+   download is blocked by your network, use:
+       npm install --ignore-scripts
+   then place an ffmpeg binary at node_modules/ffmpeg-static/ffmpeg
+   (or install FFmpeg via "winget install Gyan.FFmpeg" and set FFMPEG_PATH).
 
 ============================================================
   5. START THE APPLICATION
 ============================================================
 
-Option A - Recommended (launches both servers in separate CMD windows):
+Option A - Recommended (production, single window):
    start.bat
 
-Option B - Manual using package.json scripts (two separate CMD windows):
-
-   REM Terminal 1 - AI Media Studio (Port 4000)
-   cd /d C:\Projects\ai-media-studio-autosocial\apps\media-studio
+Option B - Manual production server:
    npm start
+   Open http://localhost:4000 in your browser.
 
-   REM Terminal 2 - AutoSocial AI (Port 3000)
-   cd /d C:\Projects\ai-media-studio-autosocial\apps\autosocial
-   npm start
-
-   REM Or from project root in two windows:
-   npm run start:studio
-   npm run start:autosocial
-
-Option C - Development mode (hot reload):
+Option C - Development mode (hot reload, two windows):
    dev.bat
 
    Or manually:
-   cd apps\media-studio && npm run dev:server   (Port 4000 API)
-   cd apps\media-studio && npm run dev:client   (Port 5173 Vite UI)
-   cd apps\autosocial && npm run dev            (Port 3000 UI + API)
-
-Open in browser:
-   AI Media Studio:  http://localhost:4000
-   AutoSocial AI:    http://localhost:3000
+   npm run dev:server   (Port 4000 API)
+   npm run dev:client   (Port 5173 Vite UI - open this in the browser)
 
 ============================================================
   6. STOP THE APPLICATION
@@ -114,9 +94,18 @@ Option B - Close the server CMD windows launched by start.bat (or press Ctrl+C).
 
 Option C - Check & stop ONLY project ports manually:
    netstat -aon | findstr ":4000 "
-   netstat -aon | findstr ":3000 "
-   REM Replace <PID> with the specific Node PID shown on port 4000 or 3000:
+   REM Replace <PID> with the Node PID shown on port 4000:
    taskkill /PID <PID> /T /F
+
+============================================================
+  7. RUN THE TESTS
+============================================================
+
+   REM FFmpeg health check
+   npm run test:ffmpeg
+
+   REM Full API + media pipeline test suite
+   npm run test:suite
 
 ============================================================
   TROUBLESHOOTING
@@ -125,13 +114,24 @@ Option C - Check & stop ONLY project ports manually:
 - "'node' is not recognized":
   Install Node.js LTS (v18 or v20+) from https://nodejs.org/, then open a new CMD window.
 
-- Port 4000 or 3000 already in use (EADDRINUSE):
+- Port 4000 already in use (EADDRINUSE):
   Run stop.bat first, wait 2 seconds, then run start.bat.
 
-- FFmpeg not detected:
-  Install FFmpeg (e.g. "winget install Gyan.FFmpeg") and restart CMD,
-  or set FFMPEG_PATH=C:\path\to\ffmpeg.exe inside .env.
+- FFmpeg not detected / video rendering fails:
+  Install FFmpeg ("winget install Gyan.FFmpeg") and restart CMD, or set
+  FFMPEG_PATH=C:\path\to\ffmpeg.exe inside .env. The app also bundles
+  ffmpeg-static if its download succeeded during npm install.
 
-- AutoSocial AI build fails after fresh install:
-  Ensure apps\autosocial\node_modules is clean, then run:
-  cd apps\autosocial && npm install && npm run build
+- npm install fails on the ffmpeg-static download:
+  Run "npm install --ignore-scripts", then place an ffmpeg binary at
+  node_modules/ffmpeg-static/ffmpeg, or install FFmpeg and set FFMPEG_PATH.
+
+- Publish fails / posts are drafts:
+  Set ALLOW_PUBLISH=true in .env. For safe testing without real accounts,
+  set PUBLORA_MOCK=true so publishing is simulated.
+
+- Image/voiceover/video generation returns errors:
+  These use the Pollinations API (https://gen.pollinations.ai). Ensure
+  outbound internet access to that host, or the relevant generation will
+  fail honestly (no fake success). Audio/music and Reel/Short composition
+  use the local FFmpeg pipeline and work offline.

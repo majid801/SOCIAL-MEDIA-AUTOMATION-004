@@ -8,20 +8,19 @@ dist-server/
 **/dist/
 **/dist-server/
 
-# Environment files
+# Environment files (secrets — never commit)
 .env
 **/.env
 !.env.example
 **/.env.local
 
 # Media storage (large binary files)
-apps/media-studio/storage/
-apps/media-studio/data/uploads/
-apps/autosocial/data/uploads/
+storage/
+**/storage/
 
 # Database (sensitive runtime data)
-apps/media-studio/data/database.json
-apps/autosocial/data/database.json
+data/
+**/data/
 
 # Logs
 *.log
